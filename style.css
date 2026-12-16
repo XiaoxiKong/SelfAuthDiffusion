@@ -224,7 +224,7 @@ dialog .scene-caption p,dialog #mask-note{margin-top:0}
   .chart-panel{padding:20px}
 }
 @media(max-width:780px){
-  .stage.four-stages{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .stage.four-stages .frame .tag{font-size:.73rem;top:6px;left:6px;padding:4px 6px}
   :root{--gutter:21px}
   .header-inner{display:flex;justify-content:space-between}
   #menu{display:flex}
@@ -276,6 +276,7 @@ dialog .scene-caption p,dialog #mask-note{margin-top:0}
   .demo-actions .seg button{flex:1 1 auto;padding:0 7px;min-height:34px;gap:6px;font-size:.84rem}
   .demo-actions .expand{position:absolute;right:0;top:-4px;width:35px;height:35px}
   .stage{grid-template-columns:1fr 1fr;gap:8px}
+  .stage.four-stages{grid-template-columns:repeat(2,minmax(0,1fr))}
   .stage:not(.four-stages) .frame:last-child{grid-column:1/-1}
   .stage[data-view="slider"]{grid-template-columns:1fr}
   .stage[data-view="slider"] .frame:last-child{display:none}

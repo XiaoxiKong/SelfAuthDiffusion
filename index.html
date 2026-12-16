@@ -24,7 +24,7 @@
   <link rel="preload" href="assets/pizza/source.png" as="image">
   <link rel="preload" href="assets/pizza/edit.png" as="image">
   <link rel="preload" href="assets/pizza/input.png" as="image">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=pizza-2">
   <script>
     try {
       const root = document.documentElement;
@@ -32,9 +32,9 @@
       root.lang = localStorage.getItem('authmark-lang') || 'en';
     } catch {}
   </script>
-  <script defer src="assets/masks.js"></script>
-  <script defer src="results.js"></script>
-  <script defer src="app.js"></script>
+  <script defer src="assets/masks.js?v=pizza-2"></script>
+  <script defer src="results.js?v=pizza-2"></script>
+  <script defer src="app.js?v=pizza-2"></script>
 </head>
 <body id="overview">
 <a class="skip" href="#demo" data-zh="跳到交互演示">Skip to demo</a>
@@ -102,8 +102,13 @@
           <input type="range" id="opacity" value="65" min="0" max="100"><output for="opacity">65%</output>
         </div>
       </div>
-      <div id="stage" class="stage" aria-live="polite" aria-describedby="input-note"></div>
-      <noscript><p>Please enable JavaScript to compare the paper examples.</p></noscript>
+      <div id="stage" class="stage four-stages" data-view="panels" aria-live="polite" aria-describedby="input-note">
+        <div class="frame"><img src="assets/pizza/source.png" alt="Original pizza"><span class="tag">Original</span></div>
+        <div class="frame"><img src="assets/pizza/edit.png" alt="Fruit replaces part of the pizza"><span class="tag">Tampered only</span></div>
+        <div class="frame"><img src="assets/pizza/input.png" alt="Tampered image with Gaussian noise"><span class="tag">Tampered + noise</span></div>
+        <div class="frame"><img src="assets/pizza/ours.png" alt="Predicted edit mask for the noisy pizza image"><span class="tag result">Predicted mask</span></div>
+      </div>
+      <noscript><p>The mask was predicted after adding Gaussian noise (σ = 0.07). Enable JavaScript to explore all nine examples.</p></noscript>
       <div class="scene-caption">
         <p id="scene-text"></p>
         <p id="scene-meta"></p>
