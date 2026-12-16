@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="description" content="Explore how a single diffusion watermark can verify provenance and locate edited regions. Interactive examples and results from Shenzhen University.">
+  <title>SelfAuthDiffusion — Self-Authenticating Diffusion Watermarking for Provenance Verification and Tamper Localization</title>
+  <link rel="canonical" href="https://xiaoxikong.github.io/SelfAuthDiffusion/">
+  <meta name="citation_title" content="Self-Authenticating Diffusion Watermarking for Provenance Verification and Tamper Localization">
+  <meta name="citation_author" content="Xiaoxi Kong">
+  <meta name="citation_author" content="Jiajie Wu">
+  <meta name="citation_author" content="Qi Chang">
+  <meta name="citation_author" content="Bin Li">
+  <meta name="citation_conference_title" content="AAAI Conference on Artificial Intelligence">
+  <meta name="citation_publication_date" content="2027">
+  <meta name="citation_pdf_url" content="https://xiaoxikong.github.io/SelfAuthDiffusion/paper.pdf">
+  <meta property="og:title" content="SelfAuthDiffusion · AAAI 2027 Main Track">
+  <meta property="og:description" content="Explore a single diffusion watermark for provenance verification and tamper localization.">
+  <meta property="og:url" content="https://xiaoxikong.github.io/SelfAuthDiffusion/">
+  <meta property="og:image" content="https://xiaoxikong.github.io/SelfAuthDiffusion/assets/alps/input.jpeg">
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/inter.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/alps/source.jpeg" as="image">
+  <link rel="preload" href="assets/alps/input.jpeg" as="image">
+  <link rel="stylesheet" href="style.css">
+  <script>
+    try {
+      const root = document.documentElement;
+      root.dataset.theme = localStorage.getItem('authmark-theme') || 'light';
+      root.lang = localStorage.getItem('authmark-lang') || 'en';
+    } catch {}
+  </script>
+  <script defer src="assets/masks.js"></script>
+  <script defer src="results.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body id="overview">
+<a class="skip" href="#demo" data-zh="跳到交互演示">Skip to demo</a>
+<header class="site-header">
+  <div class="header-inner">
+    <a href="#overview" class="brand"><img width="36" height="36" src="assets/mark.svg" alt="">SelfAuthDiffusion</a>
+    <nav id="nav" aria-label="Sections">
+      <a href="#overview" data-zh="概览" aria-current="location">Overview</a>
+      <a href="#demo" data-zh="演示">Demo</a>
+      <a href="#method" data-zh="方法">Method</a>
+      <a href="#results" data-zh="实验结果">Results</a>
+      <a href="#citation" data-zh="引用">Citation</a>
+    </nav>
+    <div class="actions">
+      <button id="language" aria-label="切换到中文" class="lang"><i data-icon="globe"></i><span data-zh="EN">中文</span></button>
+      <span class="sep"></span>
+      <button id="theme" class="icon-only" aria-label="Dark mode"><i data-icon="moon"></i></button>
+      <button id="menu" class="icon-only" aria-controls="nav" aria-expanded="false" aria-label="Menu"><i data-icon="menu"></i></button>
+    </div>
+  </div>
+</header>
+<main>
+  <section class="hero" aria-labelledby="title">
+    <canvas id="field" aria-hidden="true"></canvas>
+    <a class="venue" href="https://aaai.org/conference/aaai/aaai-27/" target="_blank" rel="noopener"><span>AAAI 2027</span><span data-zh="主会论文">Main Track</span></a>
+    <h1 id="title"><span class="line"><strong data-zh="自认证">Self-Authenticating</strong> <span data-zh="扩散水印">Diffusion Watermarking</span></span>
+      <span class="line" data-zh="用于来源验证与篡改定位">for Provenance Verification and Tamper Localization</span></h1>
+    <div class="authors">
+      <a href="mailto:xiaoxikong@szu.edu.cn">Xiaoxi Kong<sup>*†</sup></a>
+      <a href="mailto:2024221048@mails.szu.cn">Jiajie Wu<sup>*</sup></a>
+      <a href="mailto:qichang@szu.edu.cn">Qi Chang<sup>†</sup></a>
+      <a href="mailto:libin@szu.edu.cn">Bin Li<sup>‡</sup></a>
+    </div>
+    <p class="affiliation"><span data-zh="深圳大学">Shenzhen University</span><span class="roles"><span data-zh="* 共同第一作者">* Equal contribution</span><span data-zh="† 通讯作者">† Corresponding authors</span><span data-zh="‡ 项目负责人">‡ Project lead</span></span></p>
+    <div class="resources">
+      <a class="pill primary" href="paper.pdf" rel="noopener" target="_blank"><i data-icon="paper"></i><span data-zh="论文">Paper</span></a>
+      <a class="pill code-link" href="https://github.com/Map1eWu/SelfAuthDiffusion" target="_blank" rel="noopener noreferrer"><i data-icon="github"></i><span data-zh="代码">Code</span><i class="code-lock" data-icon="lock"></i><span class="sr" data-zh="私有仓库，需要访问权限">Private repository. Access required.</span></a>
+      <a class="pill" href="supplement.pdf" rel="noopener" target="_blank"><i data-icon="stack"></i><span data-zh="补充材料">Supplement</span></a>
+      <a class="pill" href="#citation"><i data-icon="quotes"></i>BibTeX</a>
+    </div>
+  </section>
+
+  <section id="demo" class="wrap demo" aria-labelledby="demo-title">
+    <div id="viewer">
+      <div class="demo-head">
+        <div class="demo-title"><h2 id="demo-title" data-zh="交互演示">Interactive demo</h2>
+          <button class="icon-only help" id="help" aria-label="How to use the demo"><i data-icon="info"></i></button>
+        </div>
+        <div class="demo-actions">
+          <div class="seg" id="modes" role="group" aria-label="Demo view">
+            <button data-mode="panels" aria-pressed="true"><i data-icon="columns"></i><span data-zh="并排">Side by side</span></button>
+            <button data-mode="slider" aria-pressed="false"><i data-icon="slider"></i><span data-zh="滑动">Slider</span></button>
+            <button data-mode="masks" aria-pressed="false"><i data-icon="mask"></i><span data-zh="掩码">Masks</span></button>
+          </div>
+          <button id="expand" class="icon-only expand" aria-label="Expand demo"><i data-icon="expand"></i></button>
+        </div>
+      </div>
+      <div id="stage" class="stage" aria-live="polite"></div>
+      <noscript><p>Please enable JavaScript to compare the paper examples.</p></noscript>
+      <div class="tray">
+        <div class="chooser">
+          <button class="icon-only step" id="prev" aria-label="Previous example"><i data-icon="prev"></i></button>
+          <div id="thumbs" role="group" aria-label="Examples"></div>
+          <button class="icon-only step" id="next" aria-label="Next example"><i data-icon="next"></i></button>
+        </div>
+        <div class="opacity" id="opacity-control"><label for="opacity"><i data-icon="contrast"></i><span data-zh="高亮强度">Highlight</span></label>
+          <input type="range" id="opacity" value="65" min="0" max="100"><output for="opacity">65%</output>
+        </div>
+      </div>
+      <div class="scene-caption">
+        <p id="scene-text"></p>
+        <p id="scene-meta"></p>
+      </div>
+      <p id="mask-note" class="fine" hidden></p>
+    </div>
+    <dialog id="focus-view" aria-labelledby="demo-title"></dialog>
+  </section>
+
+  <section class="wrap chapter" id="method">
+    <h2 data-zh="同一份水印如何验证来源并定位篡改？">How does one watermark do both jobs?</h2>
+    <p class="lead" data-zh="一张照片里多了一座城堡，原来的水印却仍然能被读出。水印可以验证图片来源，但哪些像素被改动了？我们用初步恢复的水印重建潜变量参考，定位与参考不符的区域，再利用这张区域图提高水印恢复的准确率。">A castle appears in a photograph, yet the original watermark still decodes. The watermark can verify the source, but which parts of the image changed? We use the recovered bits to rebuild a reference, locate inconsistencies, and improve the final reading of the same watermark.</p>
+    <div class="method-grid">
+      <div id="steps"></div>
+      <figure class="pipeline">
+        <button id="open-diagram" aria-label="Enlarge pipeline diagram">
+          <img src="assets/pipeline.png" loading="lazy" alt="Watermark embedding, image edits, inversion, weighted pair decoding, mask estimation and rectified decoding." width="2122" height="1207">
+          <span class="zoom-icon"><i data-icon="zoom"></i></span>
+        </button>
+        <figcaption data-zh="论文中的完整流程。点击图片可查看细节。">The full pipeline from the paper. Select the diagram to inspect it.</figcaption>
+      </figure>
+    </div>
+    <details id="abstract">
+      <summary><span data-zh="论文摘要">Abstract</span><i data-icon="down"></i></summary>
+      <div class="abstract-body">
+        <p data-zh="扩散水印能为 AI 生成的图像提供稳健的来源验证，但这种稳健性也可能造成归属歧义。经过恶意编辑的图像仍可能与原始来源关联，从而使人误将来源证据视作内容完整性的证据。">Diffusion watermarks enable robust provenance verification for AI-generated images. However, this desirable robustness can also create attribution ambiguity: a maliciously edited image may remain linked to its original source, causing provenance evidence to be mistaken for evidence of content integrity.</p>
+        <p data-zh="我们通过保留或交换初始潜变量中的成对数值嵌入水印，保持数值多重集和经验边缘分布不变。解码时，按信号裕量聚合反演潜变量对，获得初步载荷。复用该载荷可为待测图像重建经过认证的潜变量参考，无需另设定位水印。与参考之间的符号不一致提供了免训练的篡改证据，所得篡改图在第二轮解码中抑制受污染的潜变量对。">A watermark payload is embedded by retaining or swapping pairs of initial latent values, preserving the latent value multiset and empirical marginal distribution. During decoding, inverted latent pairs are aggregated according to their signal margins to recover a provisional payload. Rather than using a separate localization watermark, we reuse the decoded payload to reconstruct an authenticated latent reference for the suspected image. Sign mismatches with this reference provide training-free tampering evidence, while the resulting tampering map suppresses corrupted latent pairs during a second decoding pass.</p>
+        <p data-zh="扩散模型和流匹配生成模型上的实验表明，这一方法在保持图像生成质量的同时提高了水印恢复能力，并能准确定位篡改区域。">Experiments on diffusion and flow matching generators demonstrate that our method improves watermark recovery with preserving generation quality, and additionally enables accurate tamper localization.</p>
+      </div>
+    </details>
+  </section>
+
+  <section class="wrap chapter" id="results">
+    <h2 data-zh="实验结果">Experimental results</h2>
+    <div id="topics" role="group" aria-label="Results by task">
+      <button data-topic="recovery" aria-pressed="true"><i data-icon="decode"></i><span data-zh="水印提取">Watermark extraction</span></button>
+      <button data-topic="quality" aria-pressed="false"><i data-icon="image"></i><span data-zh="生成质量">Generation quality</span></button>
+      <button data-topic="localization" aria-pressed="false"><i data-icon="scan"></i><span data-zh="篡改定位">Tamper localization</span></button>
+      <button data-topic="detection" aria-pressed="false"><i data-icon="shield"></i><span data-zh="水印检测">Watermark detection</span></button>
+    </div>
+    <p class="lead" id="result-summary" aria-live="polite"></p>
+    <div id="bar-panel" class="chart-panel">
+      <div class="chart-controls">
+        <div class="seg" id="models" role="group" aria-label="Generator">
+          <button data-model="sd" aria-pressed="true">SD 2.1</button>
+          <button data-model="flux" aria-pressed="false">FLUX.1-schnell</button>
+        </div>
+        <div class="filters">
+          <label class="select"><select id="edit" aria-label="Editing method">
+            <option value="0">SD-Inpaint</option>
+            <option value="1">BrushNet</option>
+            <option value="2">LaMA</option>
+            <option value="3" data-zh="图像拼接">Splicing</option>
+            <option value="avg" data-zh="全部编辑方式" selected>All edits</option>
+          </select><i data-icon="down"></i></label>
+          <label class="select"><select id="metric" aria-label="Metric">
+            <option value="1">IoU</option><option value="0" data-zh="像素 AUC">Pixel AUC</option><option value="2">F1</option>
+          </select><i data-icon="down"></i></label>
+        </div>
+      </div>
+      <div class="chart-heading">
+        <h3 id="metric-name"></h3>
+        <div class="legend"><span data-zh="仅编辑">Edit only</span><span data-zh="编辑后退化">Edit + degradation</span></div>
+      </div>
+      <div id="chart" aria-live="polite"></div>
+      <p class="fine" id="metric-info"></p>
+    </div>
+    <p class="fine protocol" id="edit-protocol"></p>
+    <div id="condition-panel" class="chart-panel">
+      <div class="condition-header">
+        <h3 data-zh="九类图像退化下的提取精度">Bit recovery across nine distortions</h3>
+        <label class="select"><select id="condition" aria-label="Distortion">
+          <option value="img2img">SD Img2Img</option>
+          <option value="jpeg" data-zh="JPEG 压缩">JPEG compression</option>
+          <option value="blur" data-zh="高斯模糊">Gaussian blur</option>
+          <option value="noise" data-zh="高斯噪声">Gaussian noise</option>
+          <option value="crop" data-zh="随机裁剪缩放">Random resized crop</option>
+          <option value="resize" data-zh="图像缩放">Resize</option>
+          <option value="brightness" data-zh="亮度变化">Brightness</option>
+          <option value="dropout" data-zh="像素丢失">Pixel dropout</option>
+          <option value="transmission" data-zh="跨平台传输">Cross-platform transmission</option>
+        </select><i data-icon="down"></i></label>
+      </div>
+      <div class="curves-layout">
+        <div class="curve-area">
+          <div id="plot"></div>
+          <div class="curve-input"><input type="range" id="severity" min="0" max="4" value="4" aria-label="Distortion setting"></div>
+        </div>
+        <div id="readouts" aria-live="polite"></div>
+      </div>
+      <p class="fine" id="condition-note"></p>
+    </div>
+    <div class="chart-panel compare-table" id="table-panel" hidden>
+      <div class="table-heading"><h3 id="table-title"></h3><span class="fine">SD 2.1 · 512 × 512</span></div>
+      <table id="results-table"></table>
+      <p id="table-info" class="fine"></p>
+    </div>
+  </section>
+
+  <section class="wrap chapter" id="citation">
+    <div class="section-bar"><h2 data-zh="引用">Citation</h2>
+      <button class="pill compact" id="copy"><i data-icon="copy"></i><span data-zh="复制 BibTeX">Copy BibTeX</span></button>
+    </div>
+    <p class="citation-note" data-zh="已被第 41 届 AAAI 人工智能会议主会录用。">Accepted to the Main Track of the 41st AAAI Conference on Artificial Intelligence.</p>
+    <pre><code id="bib">@inproceedings{kong2027selfauth,
+  title     = {Self-Authenticating Diffusion Watermarking for Provenance Verification and Tamper Localization},
+  author    = {Kong, Xiaoxi and Wu, Jiajie and Chang, Qi and Li, Bin},
+  booktitle = {Proceedings of the AAAI Conference on Artificial Intelligence},
+  year      = {2027},
+  note      = {Main Track}
+}</code></pre>
+    <p class="sr" id="copied" role="status"></p>
+  </section>
+</main>
+<footer class="wrap"><a class="brand" href="#overview"><img width="26" height="26" src="assets/mark.svg" alt="">SelfAuthDiffusion</a>
+  <span data-zh="深圳大学">Shenzhen University</span>
+  <a href="#overview" data-zh="返回顶部">Back to top</a>
+</footer>
+<dialog id="guide" aria-labelledby="help-title">
+  <div class="section-bar"><h2 id="help-title" data-zh="如何查看演示">Exploring the demo</h2><button class="icon-only close" aria-label="Close"><i data-icon="close"></i></button></div>
+  <p data-zh="第一组是方法示意图，其余八组来自论文与补充材料。页面只展示已计算的结果，不在浏览器中运行模型。">The alpine scene illustrates the method. The other eight examples come from the paper and supplement. All results are precomputed.</p>
+  <p data-zh="选择缩略图切换样例。金色轮廓内是预测的篡改区域，拖动「高亮强度」可以调节轮廓外的亮度。">Select a thumbnail to change the scene. The gold outline marks the predicted edit. Adjust Highlight to dim or reveal the surrounding image.</p>
+  <p data-zh="在「滑动」模式下拖动分隔线，对比原图和编辑图。「掩码」显示模型的原始二值预测。实验样例还可查看真实掩码和其他方法。">Drag the divider in Slider view to compare the original with the edit. Masks shows binary predictions, with ground truth and other methods available for the experimental scenes.</p>
+  <p data-zh="聚焦缩略图后，可使用左右方向键选择。按 Esc 退出放大视图。">Use the left and right keys on a thumbnail to switch examples. Press Esc to leave the expanded view.</p>
+</dialog>
+<dialog id="diagram" aria-label="Pipeline">
+  <div class="section-bar"><h3 data-zh="水印嵌入、定位与校正解码">Watermarking pipeline</h3><div class="diagram-tools"><button class="icon-only" id="scale" aria-label="Zoom"><i data-icon="zoom"></i></button><button class="icon-only close" aria-label="Close"><i data-icon="close"></i></button></div></div>
+  <div class="diagram-scroll"><img alt="SelfAuthDiffusion pipeline" src="assets/pipeline.png" loading="lazy"></div>
+</dialog>
+</body>
+</html>
