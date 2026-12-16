@@ -91,8 +91,6 @@
           <button id="expand" class="icon-only expand" aria-label="Expand demo"><i data-icon="expand"></i></button>
         </div>
       </div>
-      <div id="stage" class="stage" aria-live="polite"></div>
-      <noscript><p>Please enable JavaScript to compare the paper examples.</p></noscript>
       <div class="tray">
         <div class="chooser">
           <button class="icon-only step" id="prev" aria-label="Previous example"><i data-icon="prev"></i></button>
@@ -103,10 +101,13 @@
           <input type="range" id="opacity" value="65" min="0" max="100"><output for="opacity">65%</output>
         </div>
       </div>
+      <div id="stage" class="stage" aria-live="polite" aria-describedby="input-note"></div>
+      <noscript><p>Please enable JavaScript to compare the paper examples.</p></noscript>
       <div class="scene-caption">
         <p id="scene-text"></p>
         <p id="scene-meta"></p>
       </div>
+      <p id="input-note" class="fine" hidden></p>
       <p id="mask-note" class="fine" hidden></p>
     </div>
     <dialog id="focus-view" aria-labelledby="demo-title"></dialog>
@@ -224,8 +225,9 @@
 <dialog id="guide" aria-labelledby="help-title">
   <div class="section-bar"><h2 id="help-title" data-zh="如何查看演示">Exploring the demo</h2><button class="icon-only close" aria-label="Close"><i data-icon="close"></i></button></div>
   <p data-zh="第一组是方法示意图，其余八组来自论文与补充材料。页面只展示已计算的结果，不在浏览器中运行模型。">The alpine scene illustrates the method. The other eight examples come from the paper and supplement. All results are precomputed.</p>
-  <p data-zh="选择缩略图切换样例。金色轮廓内是预测的篡改区域，拖动「高亮强度」可以调节轮廓外的亮度。">Select a thumbnail to change the scene. The gold outline marks the predicted edit. Adjust Highlight to dim or reveal the surrounding image.</p>
-  <p data-zh="在「滑动」模式下拖动分隔线，对比原图和编辑图。「掩码」显示模型的原始二值预测。实验样例还可查看真实掩码和其他方法。">Drag the divider in Slider view to compare the original with the edit. Masks shows binary predictions, with ground truth and other methods available for the experimental scenes.</p>
+  <p data-zh="八组实验均在局部篡改后对整张图施加一种失真，再预测篡改位置。并排模式下，四组 FLUX 样例还展示了失真前的「仅篡改」图，方便区分局部改动和全图失真。">In all eight experiments, a local edit is followed by a distortion of the whole image. The model predicts the edited region from this distorted input. Side by side also shows the edit before distortion for the four FLUX examples.</p>
+  <p data-zh="选择缩略图切换样例。金色轮廓标出篡改区域，拖动「高亮强度」可调节轮廓外的亮度。">Select a thumbnail to change the scene. The gold outline marks the edited region. Adjust Highlight to dim or reveal the surrounding image.</p>
+  <p data-zh="在「滑动」模式下拖动分隔线，对比原图和模型输入。「掩码」可对比真实掩码和各方法的预测。">Drag the divider in Slider view to compare the original with the model input. Masks compares the ground truth with each method’s prediction.</p>
   <p data-zh="聚焦缩略图后，可使用左右方向键选择。按 Esc 退出放大视图。">Use the left and right keys on a thumbnail to switch examples. Press Esc to leave the expanded view.</p>
 </dialog>
 <dialog id="diagram" aria-label="Pipeline">

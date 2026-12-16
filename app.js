@@ -108,7 +108,8 @@ function followPage(){
 addEventListener('scroll',followPage,{passive:true});
 addEventListener('resize',followPage);
 
-// The first scene is the method illustration. All other inputs include the reported degradation.
+// All eight experimental masks were predicted from input.png (edit + distortion).
+// Fig. S4 also supplies the intermediate edit.png for the four FLUX scenes.
 const scenes=[
   ['alps','Alpine valley','山谷','A castle was added to the hillside.','山坡上新增了一座城堡。','illustration','',''],
   ['boat','Rowboat','小船','The rowboat was removed from the water.','水面上的小船被移除。','flux','LaMA','JPEG 45'],
@@ -120,7 +121,8 @@ const scenes=[
   ['elephant','Elephant','大象','A giraffe replaced the elephant statue.','大象雕像被替换为长颈鹿。','sd','SD-Inpaint','blur'],
   ['cake','Cake','蛋糕','The exposed slice of cake was removed.','切开的蛋糕内部被移除。','flux','SD-Inpaint','brightness']
 ];
-let active=0,mode='panels',split=53;
+const requestedSample=new URLSearchParams(location.search).get('sample');
+let active=Math.max(0,scenes.findIndex(([key])=>key===requestedSample)),mode='panels',split=53;
 const asset=(id,type)=>'assets/'+id+'/'+type+(type==='thumb'?'.webp':id==='alps'?'.jpeg':'.png');
 const pic=(id,type,alt,cls='')=>'<img src="'+asset(id,type)+'" alt="'+alt+'" draggable="false" class="'+cls+'">';
 const tag=(text,cls='')=>'<span class="tag '+cls+'">'+text+'</span>';
@@ -168,7 +170,15 @@ function buildThumbs(){
   holder.innerHTML=scenes.map(([id,en,zh],i)=>'<button class="thumb" data-sample="'+i+'" aria-pressed="'+(i===active)+'" title="'+tr(en,zh)+'" aria-label="'+tr(en,zh)+'">'+pic(id,'thumb','')+'</button>').join('');
 }
 function setScene(n,focus=false){
+  const last=active;
   active=(n+scenes.length)%scenes.length;
+  if(last!==active && /^https?:$/.test(location.protocol)){
+    const url=new URL(location.href);
+    if(active===0)url.searchParams.delete('sample');
+    else url.searchParams.set('sample',scenes[active][0]);
+    url.hash='demo';
+    try{history.replaceState(history.state,'',url)}catch{}
+  }
   const thumbs=$$('.thumb'),target=thumbs[active],holder=$('#thumbs');
   thumbs.forEach((b,i)=>b.setAttribute('aria-pressed',i===active));
   if(focus)target.focus({preventScroll:true});
@@ -178,20 +188,37 @@ function setScene(n,focus=false){
 }
 function stage(){
   const [id,en,zh,desc,cn,model,edit,degradation]=scenes[active],name=tr(en,zh),descText=tr(desc,cn);
-  const root=$('#stage'),orig=tr('Original','原图'),tampered=tr('Tampered','篡改图'),local=tr('Localization','篡改定位');
-  const before=pic(id,'source',name+' · '+orig),after=pic(id,'input',descText);
-  const result=tile(after+'<canvas id="highlight" aria-hidden="true"></canvas>',local,'result');
   const illustration=model==='illustration',flux=model==='flux';
-  const meta={noise:tr('Gaussian noise','高斯噪声')+' σ = 0.07',blur:tr('Gaussian blur (radius 2)','高斯模糊（半径 2）'),brightness:tr('Brightness jitter','亮度扰动'),'JPEG 45':'JPEG Q = 45'};
+  const distortion={
+    noise:[tr('noise','高斯噪声'),tr('Gaussian noise (σ = 0.07)','高斯噪声（σ = 0.07）')],
+    blur:[tr('blur','高斯模糊'),tr('Gaussian blur (radius 2)','高斯模糊（半径 2）')],
+    brightness:[tr('jitter','亮度扰动'),tr('brightness jitter (parameter 2)','亮度扰动（参数 2）')],
+    'JPEG 45':['JPEG',tr('JPEG compression (quality 45)','JPEG 压缩（质量 45）')]
+  }[degradation];
+  const root=$('#stage'),orig=tr('Original','原图'),edited=tr('Tampered only','仅篡改'),local=tr('Localization','篡改定位');
+  const tampered=illustration?tr('Tampered','篡改图'):tr('Tampered + ','篡改 + ')+distortion[0];
+  const before=pic(id,'source',name+' · '+orig),after=pic(id,'input',name+' · '+tampered);
+  const result=tile(after+'<canvas id="highlight" aria-hidden="true"></canvas>',local,'result');
   $('#scene-text').innerHTML='<strong>'+name+'</strong> &nbsp;'+descText;
-  $('#scene-meta').textContent=illustration?tr('Method illustration · Generative edit','方法示意 · 生成式编辑'):(flux?'FLUX.1-schnell':'SD 2.1')+'  ·  '+(edit==='Splicing'?tr(edit,'图像拼接'):edit)+'  +  '+meta[degradation];
+  const caption=$('#scene-meta'),note=$('#input-note');
+  note.hidden=illustration;
+  note.textContent='';
+  if(illustration){
+    caption.textContent=tr('Method illustration · Generative edit','方法示意 · 生成式编辑');
+  }else{
+    const fig=flux?'S4':id==='elephant'?'S3':'3';
+    caption.textContent=(flux?'FLUX.1-schnell':'SD 2.1')+' · '+(edit==='Splicing'?tr(edit,'图像拼接'):edit)+' · '+tr('Fig. ','图 ')+fig;
+    note.textContent=tr('The mask was predicted from the tampered image after '+distortion[1]+'.','模型使用经过'+distortion[1]+'的篡改图预测定位掩码。');
+  }
   $('#mask-note').hidden=mode!=='masks';
   $('#opacity-control').hidden=mode==='masks';
   $('#viewer').dataset.mode=mode;
   root.dataset.view=mode;
+  root.classList.toggle('four-stages',flux&&mode==='panels');
   $$('#modes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===mode));
   if(mode==='panels'){
-    root.innerHTML=tile(before,orig)+tile(after,tampered)+result;
+    const intermediate=flux?tile(pic(id,'edit',name+' · '+edited),edited):'';
+    root.innerHTML=tile(before,orig)+intermediate+tile(after,tampered)+result;
   }else if(mode==='slider'){
     root.innerHTML='<div class="frame compare" style="--split:'+split+'%">'+after+pic(id,'source',name+' · '+orig,'divided')+tag(orig)+tag(tampered,'right')+
       '<span class="divider"><span>'+svg('drag')+'</span></span><input class="scrub" type="range" min="0" max="100" value="'+split+'" aria-label="'+tr('Original image revealed','显示原图的比例')+'"></div>'+result;
@@ -205,21 +232,26 @@ function stage(){
     };
     handle.oninput=adjust;adjust();
   }else{
-    const mask=tile(pic(id,'ours',tr('Predicted tamper mask','预测篡改掩码')),tr('Predicted mask','预测掩码'),'result');
+    const maskName=illustration?tr('Illustrated mask','示意掩码'):tr('Predicted mask','预测掩码');
+    const mask=tile(pic(id,'ours',maskName),maskName,'result');
     if(illustration){
       root.innerHTML=tile(before,orig)+tile(after,tampered)+mask;
       $('#mask-note').textContent=tr('White marks the illustrated tamper region. Choose an experimental example to compare predictions with ground truth.','白色为示意图中的篡改区域。选择其他实验样例可对比预测掩码与真实掩码。');
     }else{
       root.innerHTML=tile(pic(id,'gt',tr('Ground truth mask','真实掩码')),tr('Ground truth','真实掩码'))+
         tile(pic(id,'tag','TAG-WM'),'TAG-WM')+mask;
-      const options=flux?[['tag','TAG-WM'],['edit',tr('Edit only','仅编辑')]]:[['tag','TAG-WM'],['gen','GenPTW'],['guard','EditGuard'],['tru','TruFor']];
+      if(flux){
+        $('#mask-note').textContent=tr('White indicates the edited region. The middle mask is the TAG-WM prediction.','白色像素表示篡改区域，中间为 TAG-WM 的预测掩码。');
+        return;
+      }
+      const options=[['tag','TAG-WM'],['gen','GenPTW'],['guard','EditGuard'],['tru','TruFor']];
       const middle=$$('.frame',root)[1];
       middle.querySelector('.tag').remove();
       const select=document.createElement('select');select.className='baseline';
       select.innerHTML=options.map(([key,label])=>'<option value="'+key+'">'+label+'</option>').join('');
       nameButton(select,tr('Comparison','对比方法'));middle.append(select);
       select.onchange=()=>{const img=$('img',middle);img.src=asset(id,select.value);img.alt=select.selectedOptions[0].textContent};
-      $('#mask-note').textContent=tr('White pixels indicate the edited region. Use the middle menu to switch comparisons.','白色像素表示篡改区域。使用中间图片上的菜单切换对比内容。')+(flux?'':tr(' On SD 2.1, TAG-WM uses a shared latent reference. Other methods use aligned scenes that may differ at the pixel level.','在 SD 2.1 上，TAG-WM 使用共享潜变量参考。其他方法的场景已对齐，像素可能略有不同。'));
+      $('#mask-note').textContent=tr('White pixels indicate the edited region. Use the middle menu to switch methods. TAG-WM uses a shared latent reference. Other methods use aligned scenes that may differ at the pixel level.','白色像素表示篡改区域。使用中间图片上的菜单切换对比方法。TAG-WM 使用共享潜变量参考。其他方法的场景已对齐，像素可能略有不同。');
     }
   }
   if($('#highlight'))drawHighlight($('#highlight'),id);
