@@ -5,6 +5,7 @@ const html=document.documentElement;
 let chinese=html.lang==='zh-CN';
 const tr=(en,zh)=>chinese?zh:en;
 const glyphs={
+  pointer:'<path d="m4 3 6.2 16.8 2.4-6.5 6.7-2.6L4 3Z"/><path d="m13 13 7 7M14 4l1-2m3 5 2-1"/>',
   lock:'<rect x="5" y="10" width="14" height="11" rx="2.2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/>',
   image:'<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m4 19 6-5 3 2 5-6 3 4"/>',
   github:'<path fill="currentColor" stroke="none" d="M12 .8A11.5 11.5 0 0 0 8.36 23.2c.58.11.78-.25.78-.56 0-.28-.01-1.02-.02-1.99-3.19.7-3.86-1.54-3.86-1.54-.52-1.33-1.27-1.69-1.27-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.75 1.18 1.75 1.18 1.02 1.75 2.69 1.24 3.34.95.1-.74.4-1.24.73-1.53-2.55-.29-5.23-1.28-5.23-5.69 0-1.25.45-2.28 1.18-3.09-.12-.29-.51-1.46.11-3.05 0 0 .96-.31 3.16 1.18a10.96 10.96 0 0 1 5.76 0c2.2-1.49 3.16-1.18 3.16-1.18.62 1.59.23 2.76.11 3.05.73.81 1.18 1.84 1.18 3.09 0 4.42-2.69 5.4-5.25 5.68.42.36.78 1.06.78 2.14 0 1.54-.02 2.78-.02 3.17 0 .31.21.68.79.56A11.5 11.5 0 0 0 12 .8Z"/>',
@@ -388,6 +389,18 @@ $('#topics').onclick=e=>{
   const b=e.target.closest('button');if(!b||b.dataset.topic===topic)return;
   topic=b.dataset.topic;
   sortKey=topic==='quality'?'fid':'tpr';descending=sortKey==='tpr';showChart();
+};
+$('#topics').onkeydown=e=>{
+  if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;
+  const buttons=$$('#topics button'),index=buttons.indexOf(e.target);
+  if(index===-1)return;
+  const twoRows=matchMedia('(max-width:1020px)').matches;
+  const next={ArrowRight:index+1,ArrowLeft:index-1,Home:0,End:buttons.length-1};
+  if(twoRows){next.ArrowDown=index+2;next.ArrowUp=index-2}
+  if(!Object.hasOwn(next,e.key))return;
+  e.preventDefault();
+  const target=buttons[(next[e.key]+buttons.length)%buttons.length];
+  target.focus({preventScroll:true});target.click();
 };
 const cols={
   fid:['FID ↓',2],clip:['CLIPScore ↑',4],lpips:['LPIPS ↓',4],auc:['ROC-AUC ↑',4],tpr:['TPR ↑',2]

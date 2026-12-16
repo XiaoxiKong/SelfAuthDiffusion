@@ -24,7 +24,7 @@
   <link rel="preload" href="assets/pizza/source.png" as="image">
   <link rel="preload" href="assets/pizza/edit.png" as="image">
   <link rel="preload" href="assets/pizza/input.png" as="image">
-  <link rel="stylesheet" href="style.css?v=method-1">
+  <link rel="stylesheet" href="style.css?v=results-1">
   <script>
     try {
       const root = document.documentElement;
@@ -34,7 +34,7 @@
   </script>
   <script defer src="assets/masks.js?v=pizza-2"></script>
   <script defer src="results.js?v=pizza-2"></script>
-  <script defer src="app.js?v=method-1"></script>
+  <script defer src="app.js?v=results-1"></script>
 </head>
 <body id="overview">
 <a class="skip" href="#demo" data-zh="跳到交互演示">Skip to demo</a>
@@ -151,12 +151,31 @@
   </section>
 
   <section class="wrap chapter" id="results">
-    <h2 data-zh="实验结果">Experimental results</h2>
-    <div id="topics" role="group" aria-label="Results by task">
-      <button data-topic="recovery" aria-pressed="true"><i data-icon="decode"></i><span data-zh="水印提取">Watermark extraction</span></button>
-      <button data-topic="quality" aria-pressed="false"><i data-icon="image"></i><span data-zh="生成质量">Generation quality</span></button>
-      <button data-topic="localization" aria-pressed="false"><i data-icon="scan"></i><span data-zh="篡改定位">Tamper localization</span></button>
-      <button data-topic="detection" aria-pressed="false"><i data-icon="shield"></i><span data-zh="水印检测">Watermark detection</span></button>
+    <div class="results-heading">
+      <h2 data-zh="实验结果">Experimental results</h2>
+      <p id="topics-help"><i data-icon="pointer"></i><span data-zh="点击下方按钮，切换实验结果。">Click a category to switch results.</span></p>
+    </div>
+    <div id="topics" role="group" aria-label="Results by task" aria-describedby="topics-help">
+      <button type="button" data-topic="recovery" aria-pressed="true" aria-controls="result-summary bar-panel condition-panel">
+        <i data-icon="decode"></i>
+        <span class="topic-copy"><strong data-zh="水印提取">Watermark extraction</strong><small data-zh="水印位准确率">Bit accuracy</small></span>
+        <span class="topic-state" aria-hidden="true"><i data-icon="next"></i><i data-icon="check"></i></span>
+      </button>
+      <button type="button" data-topic="quality" aria-pressed="false" aria-controls="result-summary table-panel">
+        <i data-icon="image"></i>
+        <span class="topic-copy"><strong data-zh="图像生成质量">Generation quality</strong><small>FID · CLIPScore · LPIPS</small></span>
+        <span class="topic-state" aria-hidden="true"><i data-icon="next"></i><i data-icon="check"></i></span>
+      </button>
+      <button type="button" data-topic="localization" aria-pressed="false" aria-controls="result-summary bar-panel">
+        <i data-icon="scan"></i>
+        <span class="topic-copy"><strong data-zh="篡改定位">Tamper localization</strong><small data-zh="IoU · 像素 AUC · F1">IoU · Pixel AUC · F1</small></span>
+        <span class="topic-state" aria-hidden="true"><i data-icon="next"></i><i data-icon="check"></i></span>
+      </button>
+      <button type="button" data-topic="detection" aria-pressed="false" aria-controls="result-summary table-panel">
+        <i data-icon="shield"></i>
+        <span class="topic-copy"><strong data-zh="水印检测">Watermark detection</strong><small>ROC-AUC · TPR</small></span>
+        <span class="topic-state" aria-hidden="true"><i data-icon="next"></i><i data-icon="check"></i></span>
+      </button>
     </div>
     <p class="lead" id="result-summary" aria-live="polite"></p>
     <div id="bar-panel" class="chart-panel">
