@@ -111,15 +111,15 @@ addEventListener('resize',followPage);
 // All eight experimental masks were predicted from input.png (edit + distortion).
 // Fig. S4 also supplies the intermediate edit.png for the four FLUX scenes.
 const scenes=[
-  ['alps','Alpine valley','山谷','A castle was added to the hillside.','山坡上新增了一座城堡。','illustration','',''],
+  ['pizza','Pizza','披萨','Fruit replaced part of the pizza.','盘中的部分披萨被替换为水果。','flux','BrushNet','noise'],
   ['boat','Rowboat','小船','The rowboat was removed from the water.','水面上的小船被移除。','flux','LaMA','JPEG 45'],
   ['bear','Giant bear','巨型玩偶','A toy figure replaced the giant teddy bear behind the woman.','人物身后的巨型泰迪熊被替换为玩具人偶。','sd','BrushNet','brightness'],
   ['bouquet','Bouquet','餐桌花束','A vase of flowers was inserted among the glasses.','玻璃杯之间新增了一瓶花。','sd','Splicing','noise'],
   ['lamb','Lamb','羊羔','The lamb resting on the straw was removed.','趴在稻草上的小羊被移除。','sd','LaMA','JPEG 45'],
-  ['pizza','Pizza','披萨','Fruit replaced part of the pizza.','盘中的部分披萨被替换为水果。','flux','BrushNet','noise'],
   ['lounge','Living room','客厅','A teddy bear was added above the coffee table.','茶几上方新增了一只泰迪熊。','flux','Splicing','blur'],
   ['elephant','Elephant','大象','A giraffe replaced the elephant statue.','大象雕像被替换为长颈鹿。','sd','SD-Inpaint','blur'],
-  ['cake','Cake','蛋糕','The exposed slice of cake was removed.','切开的蛋糕内部被移除。','flux','SD-Inpaint','brightness']
+  ['cake','Cake','蛋糕','The exposed slice of cake was removed.','切开的蛋糕内部被移除。','flux','SD-Inpaint','brightness'],
+  ['alps','Alpine valley','山谷','A castle was added to the hillside.','山坡上新增了一座城堡。','illustration','','']
 ];
 const requestedSample=new URLSearchParams(location.search).get('sample');
 let active=Math.max(0,scenes.findIndex(([key])=>key===requestedSample)),mode='panels',split=53;
