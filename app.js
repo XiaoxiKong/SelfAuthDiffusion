@@ -399,7 +399,7 @@ function showChart(){
   const index=recovery?3:Number($('#metric').value),isFlux=generator==='flux',edit=$('#edit').value;
   $$('#models button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.model===generator));
   $('#edit').parentElement.hidden=isFlux;
-  $('#edit-protocol').textContent=(isFlux?tr('Table 3. FLUX.1-schnell results are averages across the four edit types.','论文表 3。FLUX.1-schnell 的结果为四类编辑的平均值。'):tr('Table 2. “All edits” averages SD-Inpaint, BrushNet, LaMA and splicing. Each edit is tested with brightness changes, blur, noise and JPEG compression separately.','论文表 2。“全部编辑方式”取 SD-Inpaint、BrushNet、LaMA 和拼接的平均值。每类编辑分别叠加亮度变化、模糊、噪声和 JPEG 压缩。'))+tr(' The proposed method uses the trained refinement branch.','本文方法采用可训练的细化分支。');
+  $('#edit-protocol').textContent=(isFlux?tr('Table 3. FLUX.1-schnell results are averages across the four edit types.','论文表 3。FLUX.1-schnell 的结果为四类编辑的平均值。'):tr('Tables 2 and 4. “All edits” averages four editing methods. The degraded average for our method uses the aggregate reported in Table 4. Other averages use the rounded rows in Table 2.','论文表 2 和表 4。“全部编辑方式”取四类编辑的平均值。本文方法在编辑后退化条件下的均值采用表 4 汇总结果，其他均值由表 2 已舍入的数据计算。'))+tr(' The proposed method uses the trained refinement branch.','本文方法采用可训练的细化分支。');
   const titles=[tr('Pixel-level AUC','像素级 AUC'),tr('Intersection over union (IoU)','交并比（IoU）'),tr('Pixel-level F1 score','像素级 F1 分数'),tr('Watermark bit accuracy','水印位准确率')];
   const defs=[
     tr('Pixel AUC measures how well the scores separate edited from unedited pixels.','像素级 AUC 衡量预测分数区分篡改与未篡改像素的能力。'),
@@ -414,7 +414,10 @@ function showChart(){
   $('#chart').innerHTML=Object.entries(benchmark[generator]).map(([name,rows])=>{
     const chosen=(isFlux||edit==='avg')?rows:[rows[Number(edit)]];
     if(chosen[0][index]===null)return '';
-    const value=i=>chosen.reduce((s,r)=>s+r[i],0)/chosen.length;
+    // Table 4 gives the aggregate before individual editing results were rounded in Table 2.
+    const fullAggregate=[0.976,0.864,0.921,0.958];
+    const value=i=>!isFlux&&edit==='avg'&&name==='Proposed'&&i>=4?
+      fullAggregate[i-4]:chosen.reduce((s,r)=>s+r[i],0)/chosen.length;
     return '<div class="chart-row"><span>'+methodName(name)+'</span><div class="bars">'+[value(index),value(index+4)].map((v,n)=>
       '<div class="bar" style="--w:'+(v*100)+'%"><span class="sr">'+(n?tr('Edit and degradation','编辑后退化'):tr('Edit only','仅编辑'))+'</span><b>'+format(v)+'</b></div>').join('')+'</div></div>';
   }).join('');
