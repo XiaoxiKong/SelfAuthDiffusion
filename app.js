@@ -292,6 +292,9 @@ const phases=[
   ['key','Embed by swapping pairs','交换成对数值，嵌入水印',
     'A key selects pairs of positive and negative values in the initial noise. Each bit determines which pairs to swap. The generator sees the same values in a new arrangement.',
     '密钥在初始噪声中选出正负成对的数值。每个水印位与密钥共同决定保留或交换哪些数值。生成器收到的数值集合保持不变，只有排列发生变化。'],
+  ['image','Edit or distort the image','图像编辑与失真',
+    'In this example, a castle is added to the hillside. Compression or blur can also affect the whole image. The verifier must distinguish local edits from these global changes.',
+    '示例中，山坡上新增了一座城堡。压缩或模糊还会影响整张图像。验证时需要区分局部篡改与全图失真。'],
   ['decode','Recover the first reading','加权解码，初步恢复水印',
     'The verifier inverts the image and uses the supplied generation record to find the same pairs. Pairs with a clearer signal and lower inversion uncertainty get more weight.',
     '验证者反演待测图像，利用给定的生成记录找到相同的数值对。信号更明显、反演误差更小的数值对在解码时获得更高权重。'],
@@ -302,25 +305,70 @@ const phases=[
     'The mask reduces the influence of pairs that overlap the suspected edit. A second pass recovers the final payload from the remaining evidence.',
     '篡改掩码降低了与可疑区域重叠的数值对的权重。第二轮解码再根据剩余证据恢复最终水印。']
 ];
-function method(){
-  const selected=$$('#steps details').findIndex(d=>d.open);
-  $('#steps').innerHTML=phases.map(([icon,en,zh,text,cn],i)=>
-    '<details class="step-detail" name="method" '+(i===Math.max(0,selected)?'open':'')+'><summary><i class="step-icon">'+svg(icon)+'</i><span>'+tr(en,zh)+'</span>'+svg('down')+'</summary><p>'+tr(text,cn)+'</p></details>').join('');
+// Paths follow the gutters in the paper figure, in its original 2123 × 1207 coordinates.
+// The key straddles the upper gutter. Keep the entire symbol with the embedding step.
+const phaseAreas=[
+  'M0 0H1378V406H253V452Q253 465 240 465H145Q132 465 132 452V406H0Z',
+  'M1378 0H2123V406H1378Z',
+  'M0 406H132V452Q132 465 145 465H240Q253 465 253 452V406H2123V789H0Z',
+  'M0 789H1421V1207H0Z',
+  'M1421 789H2123V1207H1421Z'
+];
+let currentPhase=-1;
+function focusPhase(index){
+  currentPhase=index;
+  $$('#steps details').forEach((item,i)=>{item.open=i===index});
+  $$('.method-figure [data-region]').forEach(area=>{
+    const active=Number(area.dataset.region)===index;
+    area.setAttribute('aria-pressed',String(active));
+    area.classList.toggle('dimmed',index!==-1&&!active);
+  });
+  $$('.show-pipeline').forEach(btn=>{btn.disabled=index===-1});
+  $('#diagram-title').textContent=index===-1?tr('Watermarking pipeline','水印嵌入、定位与校正解码'):tr(phases[index][1],phases[index][2]);
 }
+function switchPhase(index){
+  focusPhase(currentPhase===index?-1:index);
+}
+function method(){
+  $('#steps').innerHTML=phases.map(([icon,en,zh,text,cn],i)=>
+    '<details class="step-detail" name="method"><summary><i class="step-icon">'+svg(icon)+'</i><span>'+tr(en,zh)+'</span>'+svg('down')+'</summary><p>'+tr(text,cn)+'</p></details>').join('');
+  $$('#steps summary').forEach((heading,i)=>{
+    heading.onclick=e=>{e.preventDefault();switchPhase(i)};
+  });
+  $$('.method-figure').forEach(figure=>{
+    $('.phase-map',figure)?.remove();
+    const name=tr('Select a region in the watermarking pipeline','选择水印流程图中的区域');
+    const controls=phases.map(([,en,zh],i)=>{
+      const label=tr(en,zh);
+      return '<path d="'+phaseAreas[i]+'" data-region="'+i+'" role="button" tabindex="0" aria-label="'+label+'"><title>'+label+'</title></path>';
+    }).join('');
+    figure.insertAdjacentHTML('beforeend','<svg class="phase-map" role="group" aria-label="'+name+'" viewBox="0 0 2123 1207" preserveAspectRatio="none">'+controls+'</svg>');
+    $$('[data-region]',figure).forEach((area,i)=>{
+      area.addEventListener('click',()=>switchPhase(i));
+      area.addEventListener('keydown',e=>{
+        if(e.key==='Enter'||e.key===' '){e.preventDefault();if(!e.repeat)switchPhase(i)}
+      });
+    });
+  });
+  focusPhase(currentPhase);
+}
+$$('.show-pipeline').forEach(button=>button.onclick=()=>focusPhase(-1));
 function diagramZoom(zoomed){
   const el=$('.diagram-scroll');
   el.classList.toggle('zoomed',zoomed);
   $('#scale').innerHTML=svg(zoomed?'minus':'zoom');
   nameButton($('#scale'),zoomed?tr('Fit diagram','适应窗口'):tr('Actual size','原始大小'));
+  const selected=$('[aria-pressed="true"]',el);
+  if(zoomed&&selected){
+    const box=el.getBoundingClientRect(),part=selected.getBoundingClientRect();
+    el.scrollLeft+=part.left-box.left+(part.width-el.clientWidth)/2;
+    el.scrollTop+=part.top-box.top+(part.height-el.clientHeight)/2;
+  }else{
+    el.scrollLeft=0;el.scrollTop=0;
+  }
 }
 $('#open-diagram').onclick=()=>{$('#diagram').showModal();diagramZoom(false)};
 $('#scale').onclick=()=>diagramZoom(!$('.diagram-scroll').classList.contains('zoomed'));
-$('.diagram-scroll img').onclick=e=>{
-  const r=e.target.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
-  $('#scale').click();
-  const box=$('.diagram-scroll');
-  box.scrollLeft=x*box.scrollWidth-box.clientWidth/2;box.scrollTop=y*box.scrollHeight-box.clientHeight/2;
-};
 
 let topic='recovery', sortKey='fid', descending=false, point=extraction.img2img.x.length-1;
 function methodName(name){

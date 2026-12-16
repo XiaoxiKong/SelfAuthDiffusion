@@ -24,7 +24,7 @@
   <link rel="preload" href="assets/pizza/source.png" as="image">
   <link rel="preload" href="assets/pizza/edit.png" as="image">
   <link rel="preload" href="assets/pizza/input.png" as="image">
-  <link rel="stylesheet" href="style.css?v=pizza-2">
+  <link rel="stylesheet" href="style.css?v=method-1">
   <script>
     try {
       const root = document.documentElement;
@@ -34,7 +34,7 @@
   </script>
   <script defer src="assets/masks.js?v=pizza-2"></script>
   <script defer src="results.js?v=pizza-2"></script>
-  <script defer src="app.js?v=pizza-2"></script>
+  <script defer src="app.js?v=method-1"></script>
 </head>
 <body id="overview">
 <a class="skip" href="#demo" data-zh="跳到交互演示">Skip to demo</a>
@@ -76,6 +76,15 @@
       <a class="pill" href="#citation"><i data-icon="quotes"></i>BibTeX</a>
     </div>
   </section>
+
+  <details id="abstract" class="wrap">
+    <summary><span data-zh="论文摘要">Abstract</span><i data-icon="down"></i></summary>
+    <div class="abstract-body">
+      <p data-zh="扩散水印能为 AI 生成的图像提供稳健的来源验证，但这种稳健性也可能造成归属歧义。经过恶意编辑的图像仍可能与原始来源关联，从而使人误将来源证据视作内容完整性的证据。">Diffusion watermarks enable robust provenance verification for AI-generated images. However, this desirable robustness can also create attribution ambiguity: a maliciously edited image may remain linked to its original source, causing provenance evidence to be mistaken for evidence of content integrity.</p>
+      <p data-zh="我们通过保留或交换初始潜变量中的成对数值嵌入水印，保持数值多重集和经验边缘分布不变。解码时，按信号裕量聚合反演潜变量对，获得初步载荷。复用该载荷可为待测图像重建经过认证的潜变量参考，无需另设定位水印。与参考之间的符号不一致提供了免训练的篡改证据，所得篡改图在第二轮解码中抑制受污染的潜变量对。">A watermark payload is embedded by retaining or swapping pairs of initial latent values, preserving the latent value multiset and empirical marginal distribution. During decoding, inverted latent pairs are aggregated according to their signal margins to recover a provisional payload. Rather than using a separate localization watermark, we reuse the decoded payload to reconstruct an authenticated latent reference for the suspected image. Sign mismatches with this reference provide training-free tampering evidence, while the resulting tampering map suppresses corrupted latent pairs during a second decoding pass.</p>
+      <p data-zh="扩散模型和流匹配生成模型上的实验表明，这一方法在保持图像生成质量的同时提高了水印恢复能力，并能准确定位篡改区域。">Experiments on diffusion and flow matching generators demonstrate that our method improves watermark recovery with preserving generation quality, and additionally enables accurate tamper localization.</p>
+    </div>
+  </details>
 
   <section id="demo" class="wrap demo" aria-labelledby="demo-title">
     <div id="viewer">
@@ -124,22 +133,21 @@
     <p class="lead" data-zh="一张照片里多了一座城堡，原来的水印却仍然能被读出。水印可以验证图片来源，但哪些像素被改动了？我们用初步恢复的水印重建潜变量参考，定位与参考不符的区域，再利用这张区域图提高水印恢复的准确率。">A castle appears in a photograph, yet the original watermark still decodes. The watermark can verify the source, but which parts of the image changed? We use the recovered bits to rebuild a reference, locate inconsistencies, and improve the final reading of the same watermark.</p>
     <div class="method-grid">
       <div id="steps"></div>
-      <figure class="pipeline">
-        <button id="open-diagram" aria-label="Enlarge pipeline diagram">
-          <img src="assets/pipeline.png" loading="lazy" alt="Watermark embedding, image edits, inversion, weighted pair decoding, mask estimation and rectified decoding." width="2122" height="1207">
-          <span class="zoom-icon"><i data-icon="zoom"></i></span>
-        </button>
-        <figcaption data-zh="论文中的完整流程。点击图片可查看细节。">The full pipeline from the paper. Select the diagram to inspect it.</figcaption>
+      <figure class="pipeline" aria-describedby="pipeline-hint">
+        <div class="pipeline-paper">
+          <div class="method-figure">
+            <img src="assets/pipeline.png" loading="lazy" alt="Watermark embedding, image edits, inversion, weighted pair decoding, mask estimation and rectified decoding." width="2123" height="1207">
+          </div>
+        </div>
+        <figcaption>
+          <span id="pipeline-hint" data-zh="选择步骤或图中区域，查看对应的流程。">Select a step or a region to focus on it.</span>
+          <span class="pipeline-actions">
+            <button type="button" class="show-pipeline" disabled><i data-icon="columns"></i><span data-zh="显示全图">Show all</span></button>
+            <button type="button" id="open-diagram" aria-haspopup="dialog" aria-controls="diagram"><i data-icon="expand"></i><span data-zh="放大">Enlarge</span></button>
+          </span>
+        </figcaption>
       </figure>
     </div>
-    <details id="abstract">
-      <summary><span data-zh="论文摘要">Abstract</span><i data-icon="down"></i></summary>
-      <div class="abstract-body">
-        <p data-zh="扩散水印能为 AI 生成的图像提供稳健的来源验证，但这种稳健性也可能造成归属歧义。经过恶意编辑的图像仍可能与原始来源关联，从而使人误将来源证据视作内容完整性的证据。">Diffusion watermarks enable robust provenance verification for AI-generated images. However, this desirable robustness can also create attribution ambiguity: a maliciously edited image may remain linked to its original source, causing provenance evidence to be mistaken for evidence of content integrity.</p>
-        <p data-zh="我们通过保留或交换初始潜变量中的成对数值嵌入水印，保持数值多重集和经验边缘分布不变。解码时，按信号裕量聚合反演潜变量对，获得初步载荷。复用该载荷可为待测图像重建经过认证的潜变量参考，无需另设定位水印。与参考之间的符号不一致提供了免训练的篡改证据，所得篡改图在第二轮解码中抑制受污染的潜变量对。">A watermark payload is embedded by retaining or swapping pairs of initial latent values, preserving the latent value multiset and empirical marginal distribution. During decoding, inverted latent pairs are aggregated according to their signal margins to recover a provisional payload. Rather than using a separate localization watermark, we reuse the decoded payload to reconstruct an authenticated latent reference for the suspected image. Sign mismatches with this reference provide training-free tampering evidence, while the resulting tampering map suppresses corrupted latent pairs during a second decoding pass.</p>
-        <p data-zh="扩散模型和流匹配生成模型上的实验表明，这一方法在保持图像生成质量的同时提高了水印恢复能力，并能准确定位篡改区域。">Experiments on diffusion and flow matching generators demonstrate that our method improves watermark recovery with preserving generation quality, and additionally enables accurate tamper localization.</p>
-      </div>
-    </details>
   </section>
 
   <section class="wrap chapter" id="results">
@@ -235,9 +243,18 @@
   <p data-zh="在「滑动」模式下拖动分隔线，对比原图和模型输入。「掩码」可对比真实掩码和各方法的预测。">Drag the divider in Slider view to compare the original with the model input. Masks compares the ground truth with each method’s prediction.</p>
   <p data-zh="聚焦缩略图后，可使用左右方向键选择。按 Esc 退出放大视图。">Use the left and right keys on a thumbnail to switch examples. Press Esc to leave the expanded view.</p>
 </dialog>
-<dialog id="diagram" aria-label="Pipeline">
-  <div class="section-bar"><h3 data-zh="水印嵌入、定位与校正解码">Watermarking pipeline</h3><div class="diagram-tools"><button class="icon-only" id="scale" aria-label="Zoom"><i data-icon="zoom"></i></button><button class="icon-only close" aria-label="Close"><i data-icon="close"></i></button></div></div>
-  <div class="diagram-scroll"><img alt="SelfAuthDiffusion pipeline" src="assets/pipeline.png" loading="lazy"></div>
+<dialog id="diagram" aria-labelledby="diagram-title">
+  <div class="section-bar">
+    <h3 id="diagram-title" aria-live="polite">Watermarking pipeline</h3>
+    <div class="diagram-tools">
+      <button type="button" class="show-pipeline" disabled><i data-icon="columns"></i><span data-zh="显示全图">Show all</span></button>
+      <button class="icon-only" id="scale" aria-label="Zoom"><i data-icon="zoom"></i></button>
+      <button class="icon-only close" aria-label="Close"><i data-icon="close"></i></button>
+    </div>
+  </div>
+  <div class="diagram-scroll">
+    <div class="method-figure"><img alt="SelfAuthDiffusion pipeline" src="assets/pipeline.png" width="2123" height="1207" loading="lazy"></div>
+  </div>
 </dialog>
 </body>
 </html>
