@@ -371,7 +371,7 @@ function diagramZoom(zoomed){
 $('#open-diagram').onclick=()=>{$('#diagram').showModal();diagramZoom(false)};
 $('#scale').onclick=()=>diagramZoom(!$('.diagram-scroll').classList.contains('zoomed'));
 
-let topic='recovery', sortKey='fid', descending=false;
+let topic='recovery', sortKey=null, descending=false;
 function methodName(name){
   if(name==='Proposed')return tr('Ours','本文方法');
   if(name==='None')return tr('No watermark','无水印');
@@ -380,15 +380,15 @@ function methodName(name){
 function descriptions(){
   return {
     recovery:tr('On SD 2.1, SelfAuthDiffusion recovers 99.5% of watermark bits after local edits and 95.8% after additional degradation. Using the predicted mask for a second pass improves the latter result from 93.9% to 95.8%.','在 SD 2.1 上，SelfAuthDiffusion 对局部编辑图像的水印提取位准确率为 99.5%。编辑后再施加退化时，利用预测掩码进行第二轮解码，将位准确率从 93.9% 提升至 95.8%。'),
-    quality:tr('On SD 2.1, the unwatermarked baseline scores 71.84 FID and 0.3543 CLIPScore. SelfAuthDiffusion scores 71.23 and 0.3547 respectively, with similar alignment between the prompts and the generated images.','在 SD 2.1 上，无水印基线的 FID 为 71.84，CLIPScore 为 0.3543。SelfAuthDiffusion 的两项指标分别为 71.23 和 0.3547，生成图像与提示词的匹配程度接近无水印基线。'),
+    quality:tr('SelfAuthDiffusion achieves an FID of 71.23 and a CLIPScore of 0.3547. The unwatermarked baseline scores 71.84 and 0.3543, respectively.','SelfAuthDiffusion 的 FID 为 71.23，CLIPScore 为 0.3547。无水印基线的对应数值为 71.84 和 0.3543。'),
     localization:tr('How much of the edited area does each method find? After local editing and degradation, SelfAuthDiffusion achieves a mean IoU of 0.864 on SD 2.1 and 0.838 on FLUX.1-schnell. Pixel-level evaluation requires spatially aligned edits.','各方法能定位多少篡改区域？在局部编辑并叠加退化后，SelfAuthDiffusion 在 SD 2.1 和 FLUX.1-schnell 上的平均 IoU 分别达到 0.864 和 0.838。像素级评估限于空间对齐的编辑。'),
-    detection:tr('Can the verifier still detect the watermark? Across nine distortions on SD 2.1, SelfAuthDiffusion reaches a mean ROC-AUC of 0.9984 and a true positive rate of 95.71% at a 0.1% false positive rate.','经历图像退化后，还能检测到水印吗？在 SD 2.1 的九类退化测试中，SelfAuthDiffusion 的平均 ROC-AUC 为 0.9984。在误报率为 0.1% 时，平均真正率为 95.71%。')
+    detection:tr('Across nine distortions, SelfAuthDiffusion achieves a mean ROC-AUC of 0.9984 and a TPR of 95.71% at 0.1% FPR.','在九种失真条件下，SelfAuthDiffusion 的平均 ROC-AUC 为 0.9984，误报率为 0.1% 时的平均真正率为 95.71%。')
   };
 }
 $('#topics').onclick=e=>{
   const b=e.target.closest('button');if(!b||b.dataset.topic===topic)return;
   topic=b.dataset.topic;
-  sortKey=topic==='quality'?'fid':'tpr';descending=sortKey==='tpr';showChart();
+  sortKey=null;descending=false;showChart();
 };
 $('#topics').onkeydown=e=>{
   if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;
@@ -402,39 +402,69 @@ $('#topics').onkeydown=e=>{
   const target=buttons[(next[e.key]+buttons.length)%buttons.length];
   target.focus({preventScroll:true});target.click();
 };
+// Table 1. Sorting never changes the paper's best and second-best markings.
 const cols={
-  fid:['FID ↓',2],clip:['CLIPScore ↑',4],lpips:['LPIPS ↓',4],auc:['ROC-AUC ↑',4],tpr:['TPR ↑',2]
+  fid:['FID',2,false],clip:['CLIPScore',4,true],lpips:['LPIPS',4,false],
+  cleanAuc:['ROC-AUC',2,true],cleanTpr:['TPR',2,true],
+  auc:['ROC-AUC',4,true],tpr:['TPR',2,true]
 };
 function showTable(){
-  const q=topic==='quality',columns=q?['fid','clip','lpips']:['auc','tpr'];
-  const rows=quality.filter(d=>q||d.auc!==null).sort((a,b)=>{
-    if(a[sortKey]==null)return 1;if(b[sortKey]==null)return -1;
-    return (descending?-1:1)*(a[sortKey]-b[sortKey]);
+  const q=topic==='quality';
+  const columns=q?['fid','clip','lpips']:['cleanAuc','cleanTpr','auc','tpr'];
+  const rows=quality.slice();
+  if(sortKey)rows.sort((a,b)=>{
+    const x=a[sortKey],y=b[sortKey];
+    if(x==null||y==null)return Number(x==null)-Number(y==null);
+    return (descending?-1:1)*(x-y);
   });
-  $('#table-title').textContent=q?tr('Image generation quality','图像生成质量对比'):tr('Detection after distortion','退化后的水印检测');
-  const headings=columns.map(k=>{
-    const active=k===sortKey,dir=active?(descending?'descending':'ascending'):'none';
-    const label=tr('Sort by ','按此指标排序 ')+cols[k][0];
-    return '<th scope="col" aria-sort="'+dir+'"><button type="button" data-sort="'+k+'" title="'+label+'" aria-label="'+label+'">'+cols[k][0]+'</button></th>';
-  });
-  const head='<thead><tr><th scope="col">'+tr('Method','方法')+'</th>'+headings.join('')+'</tr></thead>';
+  const ranks={};
+  for(const k of columns){
+    const values=[...new Set(quality.map(row=>row[k]).filter(v=>v!==null))];
+    ranks[k]=values.length<2?[]:values.sort((a,b)=>cols[k][2]?b-a:a-b).slice(0,2);
+  }
+  function header(k){
+    const [label,,higher]=cols[k];
+    const arrow=higher?'↑':'↓';
+    const status=k===sortKey?' aria-sort="'+(descending?'descending':'ascending')+'"':'';
+    const short=label==='ROC-AUC'?'<span class="roc-prefix">ROC-</span>AUC':label;
+    const heading=short+'<span class="preference">'+arrow+'</span>';
+    const clean=k.startsWith('clean');
+    const condition=q?'':clean?tr('Clean','未失真'):tr('Attack average','失真均值');
+    const title=[condition,label,higher?tr('higher is better','越高越好'):tr('lower is better','越低越好')].filter(Boolean).join(' · ');
+    const content=clean?'<span title="'+title+'">'+heading+'</span>':
+      '<button type="button" data-sort="'+k+'" title="'+title+'" aria-label="'+tr('Sort by ','按指标排序 ')+title+'">'+heading+'</button>';
+    return '<th scope="col"'+status+'>'+content+'</th>';
+  }
+  const reset=tr('Restore the order in Table 1','恢复论文表 1 的顺序');
+  const method='<th scope="col"'+(q?'':' rowspan="2"')+'><button type="button" data-sort="paper" title="'+reset+'" aria-label="'+reset+'">'+tr('Method','方法')+'</button></th>';
+  const groups=q?'':'<th scope="colgroup" colspan="2">'+tr('Clean','未失真')+'</th><th scope="colgroup" colspan="2">'+tr('Attack Avg.','九种失真均值')+'</th></tr><tr>';
+  const head='<thead><tr>'+method+groups+columns.map(header).join('')+'</tr></thead>';
+  function cell(row,k){
+    const value=row[k];
+    if(value===null)return '<td>–</td>';
+    const percent=k==='tpr'||k==='cleanTpr';
+    const number=percent?(100*value).toFixed(2)+'%':value.toFixed(cols[k][1]);
+    const rank=ranks[k].indexOf(value);
+    return '<td>'+(rank===0?'<strong>'+number+'</strong>':rank===1?'<u>'+number+'</u>':number)+'</td>';
+  }
   const body=rows.map(row=>{
-    const ours=row.name==='Proposed',label=ours?'SelfAuthDiffusion':methodName(row.name);
-    return '<tr class="'+(ours?'ours':row.name==='None'?'baseline-row':'')+'"><th scope="row">'+(ours?'<span class="full-method">'+label+'</span><span class="short-method">'+methodName(row.name)+'</span>':label)+'</th>'+
-      columns.map(k=>{
-        const val=row[k],display=val===null?'—':k==='tpr'?(val*100).toFixed(2)+'%':val.toFixed(cols[k][1]);
-        const best=val!==null&&val===(['fid','lpips'].includes(k)?Math.min:Math.max)(...rows.map(r=>r[k]).filter(n=>n!==null));
-        return '<td>'+(best?'<strong>'+display+'</strong>':display)+'</td>';
-      }).join('')+'</tr>';
+    const name=row.name==='None'?tr('None','无水印'):row.name==='Proposed'?tr('Proposed','本文方法'):row.name;
+    return '<tr><th scope="row">'+name+'</th>'+columns.map(k=>cell(row,k)).join('')+'</tr>';
   }).join('');
-  $('#results-table').innerHTML=head+'<tbody>'+body+'</tbody>';
-  $('#table-info').textContent=tr('Table 1. Select a metric to sort. Arrows indicate the preferred direction. ','论文表 1。点击指标可排序，箭头表示指标的优化方向。')+(q?
-    tr('FID compares image distributions. CLIPScore measures prompt alignment. LPIPS measures the perceptual difference from the corresponding unwatermarked image. Latent methods can change the generation trajectory, which limits LPIPS comparisons with post-processing methods.','FID 衡量图像分布差异，CLIPScore 衡量图文匹配程度。LPIPS 衡量与对应无水印图像的感知差异。潜变量水印可能改变生成轨迹，因此跨嵌入机制的 LPIPS 数值仅供参考。'):
-    tr('Averages over nine distortions with 500 positive and 1,500 negative scores per condition. TPR is measured at 0.1% FPR. This test measures image-level detection. Bit accuracy is reported under Watermark extraction.','每种条件包含 500 个正样本分数和 1,500 个负样本分数，表中为九类退化的平均值。TPR 在 0.1% 误报率下测量。这里评估图像级水印检测，水印位准确率见“水印提取”。'));
+  const caption=q?tr('Image generation quality on SD 2.1.','SD 2.1 上的图像生成质量。'):tr('Watermark detection on SD 2.1.','SD 2.1 上的水印检测结果。');
+  const numbered='<caption><strong>'+tr('Table 1.','表 1.')+'</strong> '+caption+'</caption>';
+  const grouping=q?'':'<colgroup span="1"></colgroup><colgroup span="2"></colgroup><colgroup span="2"></colgroup>';
+  $('#results-table').innerHTML=numbered+grouping+head+'<tbody>'+body+'</tbody>';
+  const note=q?
+    tr('LPIPS is measured against the corresponding unwatermarked image.','LPIPS 以对应的无水印图像为参照。'):
+    tr('Attack Avg. is the mean over nine distortions. TPR is measured at 0.1% FPR.','失真结果为九种图像退化条件下的平均值。TPR 在 0.1% 的误报率下测得。');
+  $('#table-info').textContent=note+' '+tr('Bold and underlined values indicate the best and second-best results, respectively.','粗体和下划线分别标出最优值和次优值。');
 }
 $('#results-table').onclick=e=>{
   const b=e.target.closest('[data-sort]');if(!b)return;
-  const k=b.dataset.sort;descending=sortKey===k?!descending:!['fid','lpips'].includes(k);sortKey=k;
+  const k=b.dataset.sort;
+  if(k==='paper'){sortKey=null;descending=false}
+  else{descending=sortKey===k?!descending:cols[k][2];sortKey=k}
   showTable();$('#results-table [data-sort="'+k+'"]').focus({preventScroll:true});
 };
 let generator='sd';
@@ -517,4 +547,7 @@ function renderLanguage(){
   syncTheme();syncExpand();buildThumbs();setScene(active);method();showChart();resetCopy();followPage();
 }
 $('#language').onclick=()=>{chinese=!chinese;renderLanguage();storePreference('lang',html.lang)};
+// Accept direct links to a results view using the same topics as the buttons.
+const requestedResult=new URLSearchParams(location.search).get('result');
+if($$('#topics button').some(button=>button.dataset.topic===requestedResult))topic=requestedResult;
 renderLanguage();

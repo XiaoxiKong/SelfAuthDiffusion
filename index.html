@@ -24,7 +24,7 @@
   <link rel="preload" href="assets/pizza/source.png" as="image">
   <link rel="preload" href="assets/pizza/edit.png" as="image">
   <link rel="preload" href="assets/pizza/input.png" as="image">
-  <link rel="stylesheet" href="style.css?v=fig-s2-1">
+  <link rel="stylesheet" href="style.css?v=table-1">
   <script>
     try {
       const root = document.documentElement;
@@ -33,8 +33,8 @@
     } catch {}
   </script>
   <script defer src="assets/masks.js?v=pizza-2"></script>
-  <script defer src="results.js?v=fig-s2-1"></script>
-  <script defer src="app.js?v=fig-s2-1"></script>
+  <script defer src="results.js?v=table-1"></script>
+  <script defer src="app.js?v=table-1"></script>
 </head>
 <body id="overview">
 <a class="skip" href="#demo" data-zh="跳到交互演示">Skip to demo</a>
@@ -216,10 +216,12 @@
         <a href="assets/bitacc_3x3_2.pdf" target="_blank" rel="noopener" data-zh="原图 PDF">Original PDF</a>
       </figcaption>
     </figure>
-    <div class="chart-panel compare-table" id="table-panel" hidden>
-      <div class="table-heading"><h3 id="table-title"></h3><span class="fine">SD 2.1 · 512 × 512</span></div>
-      <table id="results-table"></table>
-      <p id="table-info" class="fine"></p>
+    <div class="compare-table" id="table-panel" hidden>
+      <div class="table-scroll">
+        <table id="results-table" aria-describedby="table-info table-sort-hint"></table>
+      </div>
+      <p id="table-info"></p>
+      <p id="table-sort-hint" data-zh="点击指标名排序，再次点击可反向排序。点击「方法」恢复论文顺序。">Select a metric to sort, or select Method to restore the paper order.</p>
     </div>
   </section>
 

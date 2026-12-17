@@ -51,15 +51,16 @@ const benchmark = {
 };
 
 // SD2.1, Table 1. Generation quality: lower FID and higher CLIPScore are better.
-// Detection: mean ROC-AUC and TPR at 0.1% FPR over nine distortions. Both are fractions.
+// Table 1 reports ROC-AUC / TPR at 0.1% FPR for clean images and the mean over nine distortions.
+// TPR is stored as a fraction and displayed as a percentage.
 // LPIPS is a paired perceptual distance. Embedding strategies limit comparisons across methods.
 const quality = [
-  { name: 'None',      fid: 71.84, clip: 0.3543, auc: null,   tpr: null, lpips: null },
-  { name: 'GS',        fid: 71.54, clip: 0.3543, auc: 0.9906, tpr: 0.8960, lpips: 0.7524 },
-  { name: 'TreeRing',  fid: 72.17, clip: 0.3523, auc: 0.9168, tpr: 0.4509, lpips: 0.5033 },
-  { name: 'TAG-WM',    fid: 71.92, clip: 0.3553, auc: 0.9894, tpr: 0.9033, lpips: 0.7535 },
-  { name: 'EditGuard', fid: 71.97, clip: 0.3529, auc: 0.7297, tpr: 0.3269, lpips: 0.0106 },
-  { name: 'GenPTW',    fid: 71.86, clip: 0.3544, auc: 0.9494, tpr: 0.8740, lpips: 0.0107 },
-  { name: 'PAI',       fid: 71.97, clip: 0.3536, auc: 0.9976, tpr: 0.9504, lpips: 0.7527 },
-  { name: 'Proposed',  fid: 71.23, clip: 0.3547, auc: 0.9984, tpr: 0.9571, lpips: 0.7523 }
+  { name: 'None',      fid: 71.84, clip: 0.3543, cleanAuc: null, cleanTpr: null, auc: null,   tpr: null, lpips: null },
+  { name: 'GS',        fid: 71.54, clip: 0.3543, cleanAuc: 1.00, cleanTpr: 1.00, auc: 0.9906, tpr: 0.8960, lpips: 0.7524 },
+  { name: 'TreeRing',  fid: 72.17, clip: 0.3523, cleanAuc: 1.00, cleanTpr: 1.00, auc: 0.9168, tpr: 0.4509, lpips: 0.5033 },
+  { name: 'TAG-WM',    fid: 71.92, clip: 0.3553, cleanAuc: 1.00, cleanTpr: 1.00, auc: 0.9894, tpr: 0.9033, lpips: 0.7535 },
+  { name: 'EditGuard', fid: 71.97, clip: 0.3529, cleanAuc: 1.00, cleanTpr: 1.00, auc: 0.7297, tpr: 0.3269, lpips: 0.0106 },
+  { name: 'GenPTW',    fid: 71.86, clip: 0.3544, cleanAuc: 1.00, cleanTpr: 1.00, auc: 0.9494, tpr: 0.8740, lpips: 0.0107 },
+  { name: 'PAI',       fid: 71.97, clip: 0.3536, cleanAuc: 1.00, cleanTpr: 1.00, auc: 0.9976, tpr: 0.9504, lpips: 0.7527 },
+  { name: 'Proposed',  fid: 71.23, clip: 0.3547, cleanAuc: 1.00, cleanTpr: 1.00, auc: 0.9984, tpr: 0.9571, lpips: 0.7523 }
 ];
