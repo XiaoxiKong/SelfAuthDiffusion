@@ -24,7 +24,7 @@
   <link rel="preload" href="assets/pizza/source.png" as="image">
   <link rel="preload" href="assets/pizza/edit.png" as="image">
   <link rel="preload" href="assets/pizza/input.png" as="image">
-  <link rel="stylesheet" href="style.css?v=results-1">
+  <link rel="stylesheet" href="style.css?v=fig-s2-1">
   <script>
     try {
       const root = document.documentElement;
@@ -33,8 +33,8 @@
     } catch {}
   </script>
   <script defer src="assets/masks.js?v=pizza-2"></script>
-  <script defer src="results.js?v=pizza-2"></script>
-  <script defer src="app.js?v=results-1"></script>
+  <script defer src="results.js?v=fig-s2-1"></script>
+  <script defer src="app.js?v=fig-s2-1"></script>
 </head>
 <body id="overview">
 <a class="skip" href="#demo" data-zh="跳到交互演示">Skip to demo</a>
@@ -205,30 +205,17 @@
       <p class="fine" id="metric-info"></p>
     </div>
     <p class="fine protocol" id="edit-protocol"></p>
-    <div id="condition-panel" class="chart-panel">
-      <div class="condition-header">
-        <h3 data-zh="九类图像退化下的提取精度">Bit recovery across nine distortions</h3>
-        <label class="select"><select id="condition" aria-label="Distortion">
-          <option value="img2img">SD Img2Img</option>
-          <option value="jpeg" data-zh="JPEG 压缩">JPEG compression</option>
-          <option value="blur" data-zh="高斯模糊">Gaussian blur</option>
-          <option value="noise" data-zh="高斯噪声">Gaussian noise</option>
-          <option value="crop" data-zh="随机裁剪缩放">Random resized crop</option>
-          <option value="resize" data-zh="图像缩放">Resize</option>
-          <option value="brightness" data-zh="亮度变化">Brightness</option>
-          <option value="dropout" data-zh="像素丢失">Pixel dropout</option>
-          <option value="transmission" data-zh="跨平台传输">Cross-platform transmission</option>
-        </select><i data-icon="down"></i></label>
-      </div>
-      <div class="curves-layout">
-        <div class="curve-area">
-          <div id="plot"></div>
-          <div class="curve-input"><input type="range" id="severity" min="0" max="4" value="4" aria-label="Distortion setting"></div>
-        </div>
-        <div id="readouts" aria-live="polite"></div>
-      </div>
-      <p class="fine" id="condition-note"></p>
-    </div>
+    <figure id="condition-panel" aria-labelledby="distortions-title">
+      <h3 id="distortions-title" data-zh="九种图像失真下的水印提取精度">Bit recovery across nine distortions</h3>
+      <a class="paper-figure" href="assets/bitacc_3x3_2.pdf" target="_blank" rel="noopener">
+        <img src="assets/bitacc_3x3_2.svg" width="1441" height="1177" loading="lazy" alt="Figure S2. Watermark recovery under blur, JPEG compression, Gaussian noise, cropping, resizing, brightness changes, dropout, cross-platform transmission and Img2Img. Open the original PDF.">
+      </a>
+      <figcaption>
+        <strong data-zh="图 S2.">Figure S2.</strong>
+        <span data-zh="SD 2.1 上的水印位准确率。PAI 曲线表示图像级检测准确率，供参考。">Watermark bit accuracy on SD 2.1. The PAI curve shows image-level detection accuracy for reference.</span>
+        <a href="assets/bitacc_3x3_2.pdf" target="_blank" rel="noopener" data-zh="原图 PDF">Original PDF</a>
+      </figcaption>
+    </figure>
     <div class="chart-panel compare-table" id="table-panel" hidden>
       <div class="table-heading"><h3 id="table-title"></h3><span class="fine">SD 2.1 · 512 × 512</span></div>
       <table id="results-table"></table>

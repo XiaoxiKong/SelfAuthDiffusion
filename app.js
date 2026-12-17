@@ -371,7 +371,7 @@ function diagramZoom(zoomed){
 $('#open-diagram').onclick=()=>{$('#diagram').showModal();diagramZoom(false)};
 $('#scale').onclick=()=>diagramZoom(!$('.diagram-scroll').classList.contains('zoomed'));
 
-let topic='recovery', sortKey='fid', descending=false, point=extraction.img2img.x.length-1;
+let topic='recovery', sortKey='fid', descending=false;
 function methodName(name){
   if(name==='Proposed')return tr('Ours','本文方法');
   if(name==='None')return tr('No watermark','无水印');
@@ -437,47 +437,6 @@ $('#results-table').onclick=e=>{
   const k=b.dataset.sort;descending=sortKey===k?!descending:!['fid','lpips'].includes(k);sortKey=k;
   showTable();$('#results-table [data-sort="'+k+'"]').focus({preventScroll:true});
 };
-const curveLabels={
-  img2img:['Img2Img strength','重生成强度'],jpeg:['JPEG quality','JPEG 质量'],blur:['Blur radius','模糊半径'],noise:['Noise standard deviation','噪声标准差'],
-  crop:['Crop scale','裁剪比例'],resize:['Resize scale','缩放比例'],brightness:['Brightness factor','亮度系数'],dropout:['Dropout rate','像素丢失率'],transmission:['Transmission rounds','传输轮数']
-};
-const colors=['var(--accent)','#e16a3f','#159879','#aa69cc','#8391a7'];
-function plotCurves(){
-  if(topic!=='recovery')return;
-  const key=$('#condition').value,{x,bitAcc}=extraction[key],lines=Object.entries(bitAcc);
-  const label=tr(...curveLabels[key]),slider=$('#severity');
-  slider.max=x.length-1;slider.value=point;slider.setAttribute('aria-label',label);slider.setAttribute('aria-valuetext',label+' '+x[point]);
-  const w=Math.max(218,$('#plot').clientWidth),ht=235,left=49,top=16,bottom=ht-33,right=w-18;
-  const pos=i=>left+(right-left)*i/(x.length-1),least=Math.min(...Object.values(bitAcc).flat());
-  const min=Math.min(.8,Math.max(0,Math.floor(least*5)/5)),height=v=>top+(1-v)/(1-min)*(bottom-top);
-  let body='';
-  for(let j=0;j<5;j++){
-    const v=min+(1-min)*j/4,y=height(v);
-    body+='<path d="M'+left+' '+y+'H'+right+'" stroke="var(--border)" stroke-dasharray="3 3"/><text x="'+(left-10)+'" y="'+(y+4)+'" text-anchor="end">'+Math.round(v*100)+'%</text>';
-  }
-  x.forEach((num,i)=>{
-    body+='<text x="'+pos(i)+'" y="'+(bottom+23)+'" text-anchor="middle" style="'+(i===point?'fill:var(--accent);font-weight:700':'')+'">'+num+'</text>';
-  });
-  body+='<path stroke="var(--accent)" opacity=".5" stroke-dasharray="4 3" d="M'+pos(point)+' '+top+'V'+bottom+'"/>';
-  lines.map(([,arr],j)=>{
-    const points=arr.map((v,i)=>pos(i)+','+height(v)).join(' ');
-    return '<polyline fill="none" stroke="'+colors[j]+'" stroke-width="'+(j?1.9:3.1)+'" stroke-linejoin="round" points="'+points+'"/>'+
-      arr.map((v,i)=>'<circle cx="'+pos(i)+'" cy="'+height(v)+'" r="'+(i===point?4.8:2.8)+'" fill="'+colors[j]+'" stroke="var(--surface)" stroke-width="1.2"/>').join('');
-  }).reverse().forEach(line=>body+=line);
-  $('#plot').innerHTML='<svg viewBox="0 0 '+w+' '+ht+'" aria-hidden="true">'+body+'</svg>';
-  $('#readouts').innerHTML='<div class="setting"><span>'+label+'</span><strong>'+x[point]+'</strong></div>'+lines.map(([name,arr],j)=>
-    '<div class="reading" style="--swatch:'+colors[j]+'"><span>'+methodName(name)+'</span><b>'+(arr[point]*100).toFixed(2)+'%</b></div>').join('');
-  $('#condition-note').textContent=tr('SD 2.1 · Approximate BitAcc values read from the vector curves in Supplementary Fig. S2. Drag the slider or select a point to compare settings. GS, TAG-WM and our method carry 256 bits. GenPTW and EditGuard carry 64 bits.','SD 2.1 · 位准确率为补充材料图 S2 矢量曲线的近似读数。拖动滑块或点击曲线可切换测试档位。GS、TAG-WM 和本文方法使用 256 位水印，GenPTW 与 EditGuard 使用 64 位水印。')+
-    (key==='img2img'?tr(' Img2Img uses localization-assisted re-decoding for our method and TAG-WM.','Img2Img 实验中，本文方法与 TAG-WM 均采用定位辅助的二次解码。'):'');
-}
-$('#condition').onchange=()=>{point=extraction[$('#condition').value].x.length-1;plotCurves()};
-$('#severity').oninput=e=>{point=Number(e.target.value);plotCurves()};
-$('#plot').onclick=e=>{
-  const box=$('#plot').getBoundingClientRect(),last=extraction[$('#condition').value].x.length-1;
-  point=Math.max(0,Math.min(last,Math.round((e.clientX-box.left-49)/(box.width-67)*last)));plotCurves();
-};
-new ResizeObserver(()=>plotCurves()).observe($('#plot'));
-
 let generator='sd';
 function showChart(){
   const recovery=topic==='recovery', bars=recovery||topic==='localization';
@@ -488,7 +447,6 @@ function showChart(){
   $$('#topics button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.topic===topic));
   $('#result-summary').textContent=descriptions()[topic];
   if(!bars){showTable();return}
-  if(recovery)plotCurves();
   const index=recovery?3:Number($('#metric').value),isFlux=generator==='flux',edit=$('#edit').value;
   $$('#models button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.model===generator));
   $('#edit').parentElement.hidden=isFlux;
@@ -545,7 +503,7 @@ function renderLanguage(){
   nameButton($('#language'),tr('切换到中文','Switch to English'));
   nameButton($('#menu'),tr('Menu','菜单'));
   $('.code-link').title=tr('Private GitHub repository · Access required','GitHub 私有仓库，需要访问权限');
-  $('#condition').setAttribute('aria-label',tr('Distortion','图像退化类型'));
+  $('.paper-figure img').alt=tr('Figure S2. Watermark recovery under blur, JPEG compression, Gaussian noise, cropping, resizing, brightness changes, dropout, cross-platform transmission and Img2Img. Open the original PDF.','图 S2。模糊、JPEG 压缩、高斯噪声、裁剪、缩放、亮度变化、像素丢失、跨平台传输与 Img2Img 下的水印提取结果。点击查看 PDF 原图。');
   $('#topics').setAttribute('aria-label',tr('Results by task','按任务查看实验结果'));
 
   nameButton($('#prev'),tr('Previous example','上一个样例'));

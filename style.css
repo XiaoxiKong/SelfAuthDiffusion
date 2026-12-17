@@ -441,7 +441,7 @@ dialog .scene-caption p,dialog #mask-note{margin-top:0}
   .topic-copy strong{font-size:.885rem}
 }
 #result-summary{min-height:3.4em}
-.table-heading,.condition-header,.setting,.reading{display:flex;align-items:center;gap:16px;justify-content:space-between}
+.table-heading{display:flex;align-items:center;gap:16px;justify-content:space-between}
 #results-table{margin:20px 0 16px;width:100%;border-collapse:collapse;color:var(--copy);text-align:right;font-size:.955rem;font-variant-numeric:tabular-nums}
 #results-table th,#results-table td{padding:12px 18px;border-bottom:1px solid var(--line)}
 #results-table thead th{padding-block:8px;color:var(--mute);font-size:.9rem;font-weight:560}
@@ -454,20 +454,12 @@ dialog .scene-caption p,dialog #mask-note{margin-top:0}
 #results-table .baseline-row{color:var(--mute)}
 #results-table td strong{font-weight:730}
 .short-method{display:none}
-.curves-layout{display:grid;align-items:center;grid-template-columns:minmax(0,1fr) minmax(236px,27%);gap:clamp(24px,4vw,58px);padding-block:24px}
-.curve-area{min-width:0}
-#plot{width:100%;cursor:crosshair}
-#plot svg{width:100%;height:auto;display:block;overflow:visible}
-#plot text{fill:var(--mute);font-size:13px;font-variant-numeric:tabular-nums}
-.curve-input{margin:2px 10px 0 41px}
-#severity{display:block;width:100%;margin:0;height:22px;accent-color:var(--accent);cursor:ew-resize}
-.reading,.setting{font-size:.92rem;color:var(--copy);font-variant-numeric:tabular-nums;min-height:37px}
-.setting{font-weight:560;margin-bottom:9px;padding-bottom:8px;border-bottom:1px solid var(--border)}
-.setting strong{color:var(--accent)}
-.reading span{display:inline-flex;align-items:center;gap:9px}
-.reading span:before{content:"";background:var(--swatch);width:10px;height:10px;border-radius:50%}
-.reading b{font-weight:560}
-.reading:nth-child(2),.reading:nth-child(2) b{color:var(--accent);font-weight:665}
+#condition-panel{margin-top:36px;padding-top:26px;border-top:1px solid var(--line)}
+#condition-panel .paper-figure{display:block;margin:20px auto 0;cursor:zoom-in;background:white}
+.paper-figure img{width:100%;height:auto}
+#condition-panel figcaption{margin:12px auto 0;line-height:1.65;color:var(--copy);text-wrap:pretty}
+#condition-panel figcaption strong{font-weight:625;color:var(--ink)}
+#condition-panel figcaption a{color:var(--accent);text-decoration:underline;text-underline-offset:3px;white-space:nowrap;margin-inline-start:4px}
 @media(max-height:850px) and (min-width:781px){
   .hero{padding-top:20px;padding-bottom:24px}
   .venue{margin-bottom:9px}
@@ -487,9 +479,7 @@ dialog .scene-caption p,dialog #mask-note{margin-top:0}
 @media(max-width:830px){
   .header-inner{padding-inline:19px}
   nav{gap:16px}
-  .curves-layout{grid-template-columns:1fr;gap:18px}
-  .setting,.reading{min-height:32px}
-  .table-heading,.condition-header{flex-wrap:wrap;gap:10px}
+  .table-heading{flex-wrap:wrap;gap:10px}
   #results-table th,#results-table td{padding-inline:9px}
   .hero{padding-top:24px;padding-bottom:30px}
   .venue{margin-bottom:10px}
@@ -500,7 +490,6 @@ dialog .scene-caption p,dialog #mask-note{margin-top:0}
   #topics-help{font-size:.865rem}
   .full-method{display:none}.short-method{display:inline}
   #results-table{font-size:.88rem}
-  .condition-header .select,.condition-header select{width:100%}
 }
 @media(max-width:620px){
   .resources{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:min(100%,325px);margin:17px auto 0;gap:9px}
@@ -518,13 +507,11 @@ dialog .scene-caption p,dialog #mask-note{margin-top:0}
   #results-table th,#results-table td{padding:10px 4px}
   #results-table{font-size:.795rem}
   #results-table thead th{font-size:.765rem;letter-spacing:-.02em}
-  .table-heading h3,.condition-header h3{font-size:1.06rem}
+  #condition-panel figcaption{text-align:left}
+  .table-heading h3,#distortions-title{font-size:1.06rem}
   #results-table thead button{display:inline;letter-spacing:-.02em}
-  #plot text{font-size:12px}
-  .curve-input{margin-left:41px}
   .hero{padding-top:23px}
   .venue{font-size:.86rem}
-  .reading,.setting{font-size:.9rem}
 }
 @media(max-width:370px){
   .header-inner{padding-inline:10px}
